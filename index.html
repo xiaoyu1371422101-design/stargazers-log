@@ -1,11 +1,1095 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Stargazers log</title>
-  </head>
-  <body>
-    <h1>Stargazers log</h1>
-    <p>A log of the repositories I've starred.</p>
-  </body>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI+新媒体运营 · 课程首页</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #3b82f6;
+      --accent: #06b6d4;
+      --accent-2: #8b5cf6;
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 16px;
+      --shadow: 0 10px 40px rgba(0,0,0,0.35);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans SC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== 背景装饰 ===== */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: -1;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .bg-glow {
+      position: fixed; width: 600px; height: 600px; border-radius: 50%;
+      filter: blur(120px); opacity: 0.25; z-index: -1; pointer-events: none;
+    }
+    .glow-1 { top: -200px; left: -100px; background: var(--primary); }
+    .glow-2 { bottom: 10%; right: -150px; background: var(--accent-2); }
+
+    /* ===== 导航 ===== */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 64px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.15rem; color: var(--text);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-size: 18px;
+    }
+    nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    nav a {
+      color: var(--text-muted); text-decoration: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    nav a:hover, nav a.active {
+      color: #fff; background: rgba(37,99,235,0.2);
+    }
+
+    /* ===== 通用容器 ===== */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; }
+    .section-title {
+      font-size: 1.75rem; font-weight: 700; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-title::before {
+      content: ''; width: 4px; height: 28px; border-radius: 2px;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+    }
+    .section-desc { color: var(--text-muted); margin-bottom: 36px; max-width: 720px; }
+
+    /* ===== Hero ===== */
+    .hero {
+      padding: 100px 0 80px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(37,99,235,0.15); color: var(--primary-light);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem;
+      margin-bottom: 20px; border: 1px solid rgba(37,99,235,0.3);
+    }
+    .hero h1 {
+      font-size: 2.75rem; font-weight: 700; line-height: 1.25;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-intro {
+      color: var(--text-muted); font-size: 1.05rem; margin-bottom: 32px;
+      line-height: 1.8;
+    }
+    .hero-stats {
+      display: flex; gap: 32px; flex-wrap: wrap;
+    }
+    .stat-item { text-align: left; }
+    .stat-num { font-size: 1.75rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* 建设逻辑卡片 */
+    .logic-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .logic-card h3 {
+      font-size: 1.1rem; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logic-flow {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .logic-step {
+      display: flex; align-items: flex-start; gap: 14px;
+      position: relative; padding-bottom: 20px;
+    }
+    .logic-step:last-child { padding-bottom: 0; }
+    .logic-step::before {
+      content: ''; position: absolute; left: 15px; top: 32px;
+      width: 2px; height: calc(100% - 32px);
+      background: linear-gradient(180deg, var(--primary), transparent);
+    }
+    .logic-step:last-child::before { display: none; }
+    .logic-dot {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-size: 0.75rem; font-weight: 700;
+      box-shadow: 0 0 16px rgba(37,99,235,0.4);
+    }
+    .logic-text { padding-top: 4px; font-size: 0.95rem; }
+
+    /* ===== 课程图谱 ===== */
+    .map-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all 0.25s;
+    }
+    .project-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .project-header {
+      padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none;
+      background: linear-gradient(90deg, rgba(37,99,235,0.12), transparent);
+    }
+    .project-header h3 { font-size: 1.05rem; font-weight: 600; }
+    .project-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .chevron {
+      width: 20px; height: 20px; transition: transform 0.3s;
+      color: var(--text-muted);
+    }
+    .project-card.open .chevron { transform: rotate(180deg); }
+    .project-body {
+      max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+    }
+    .project-card.open .project-body { max-height: 1200px; }
+    .task-list { padding: 0 20px 20px; }
+    .task-item {
+      margin-top: 14px; padding: 14px;
+      background: rgba(15,23,42,0.6);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .task-name {
+      font-weight: 500; font-size: 0.95rem; margin-bottom: 8px;
+      color: var(--primary-light);
+    }
+    .activity-list {
+      list-style: none; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .activity-tag {
+      font-size: 0.78rem; padding: 4px 10px;
+      background: rgba(6,182,212,0.12); color: var(--accent);
+      border-radius: 6px; border: 1px solid rgba(6,182,212,0.25);
+    }
+
+    /* ===== 岗位能力图谱 ===== */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 14px; border-radius: 10px;
+      font-size: 0.9rem; outline: none;
+    }
+    .filter-bar input { min-width: 220px; }
+    .filter-bar input:focus, .filter-bar select:focus {
+      border-color: var(--primary);
+    }
+    .job-table-wrap {
+      overflow-x: auto; border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    table.job-table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    }
+    .job-table th {
+      background: rgba(37,99,235,0.15); padding: 14px 16px;
+      text-align: left; font-weight: 600; white-space: nowrap;
+    }
+    .job-table td {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .job-table tr:hover td { background: rgba(37,99,235,0.06); }
+    .job-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 0.75rem; background: rgba(139,92,246,0.15); color: #a78bfa;
+    }
+
+    /* ===== 思政图谱 ===== */
+    .ideology-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .ideo-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      transition: all 0.25s;
+    }
+    .ideo-card:hover { border-color: var(--accent-2); }
+    .ideo-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.4rem;
+      margin-bottom: 14px;
+    }
+    .ideo-card h4 { font-size: 1.05rem; margin-bottom: 8px; }
+    .ideo-card p { font-size: 0.88rem; color: var(--text-muted); }
+    .ideo-link {
+      margin-top: 12px; font-size: 0.8rem; color: var(--primary-light);
+    }
+
+    /* ===== 教学计划 ===== */
+    .plan-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--bg-card); border-radius: var(--radius);
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .plan-table th, .plan-table td {
+      padding: 16px 24px; text-align: left;
+    }
+    .plan-table th {
+      background: linear-gradient(90deg, rgba(37,99,235,0.2), rgba(6,182,212,0.1));
+      font-weight: 600;
+    }
+    .plan-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+    .plan-table tr:hover td { background: rgba(37,99,235,0.05); }
+    .hours-badge {
+      display: inline-block; background: rgba(16,185,129,0.15);
+      color: var(--success); padding: 4px 12px; border-radius: 999px;
+      font-weight: 600; font-size: 0.9rem;
+    }
+    .total-row td { font-weight: 600; background: rgba(37,99,235,0.08); }
+
+    /* ===== 学习路径 ===== */
+    .path-stages { display: flex; flex-direction: column; gap: 28px; }
+    .stage {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .stage-header {
+      padding: 18px 24px;
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(90deg, rgba(37,99,235,0.15), transparent);
+      cursor: pointer;
+    }
+    .stage-num {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 700; font-size: 0.95rem;
+    }
+    .stage-title { font-size: 1.15rem; font-weight: 600; flex: 1; }
+    .stage-body {
+      padding: 0 24px 24px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .path-card {
+      background: rgba(15,23,42,0.7); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; transition: all 0.2s;
+    }
+    .path-card:hover {
+      border-color: var(--primary); transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .path-card h5 { font-size: 0.95rem; margin-bottom: 6px; }
+    .path-card p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
+    .path-link {
+      font-size: 0.82rem; color: var(--accent);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .path-link:hover { text-decoration: underline; }
+
+    /* ===== Footer ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0; text-align: center; color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2rem; }
+      nav { display: none; }
+      .mobile-menu-btn { display: block; }
+    }
+    @media (min-width: 901px) {
+      .mobile-menu-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <!-- 导航 -->
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-icon">AI</span>
+        AI+新媒体运营
+      </a>
+      <nav>
+        <a href="#intro" class="active">课程介绍</a>
+        <a href="#map">课程图谱</a>
+        <a href="#job">岗位能力图谱</a>
+        <a href="#ideology">思政图谱</a>
+        <a href="#plan">教学计划</a>
+        <a href="#path">学习路径</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero + 建设逻辑 -->
+  <section class="hero" id="intro">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">🚀 示范课程 · 岗位能力导向</div>
+          <h1>AI+新媒体运营</h1>
+          <p class="hero-intro">
+            《AI+新媒体运营》是一门面向新媒体运营相关岗位、注重岗位能力培养与实际业务应用的课程。课程以典型岗位为导向，围绕企业新媒体运营的实际工作流程，将人工智能工具与运营策划、内容生产、平台运营、直播执行、活动管理及数据复盘等工作环节相结合，帮助学习者掌握AI辅助新媒体运营的基本方法与实践技能。
+          </p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-num">6</div>
+              <div class="stat-label">核心项目</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">28</div>
+              <div class="stat-label">学习任务</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">48</div>
+              <div class="stat-label">建议总学时</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">4</div>
+              <div class="stat-label">学习阶段</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 课程建设逻辑 -->
+        <div class="logic-card">
+          <h3>📐 课程建设逻辑</h3>
+          <div class="logic-flow">
+            <div class="logic-step">
+              <div class="logic-dot">1</div>
+              <div class="logic-text">行业与企业资料</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">2</div>
+              <div class="logic-text">岗位画像与岗位标准</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">3</div>
+              <div class="logic-text">典型工作任务</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">4</div>
+              <div class="logic-text">任务流程与作业SOP</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">5</div>
+              <div class="logic-text">课程教学资源</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">6</div>
+              <div class="logic-text">同步实训任务工单</div>
+            </div>
+            <div class="logic-step">
+              <div class="logic-dot">7</div>
+              <div class="logic-text">课程评价标准</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 课程图谱 -->
+  <section id="map">
+    <div class="container">
+      <h2 class="section-title">课程图谱</h2>
+      <p class="section-desc">基于课程大纲生成，层级为：课程名称 → 项目名称 → 任务名称 → 活动名称。点击项目卡片可展开查看任务与对应活动。</p>
+      
+      <div class="map-grid" id="projectMap">
+        <!-- 项目1 -->
+        <div class="project-card open">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目1 · 新媒体运营规划与管理</h3>
+              <div class="project-meta">5个任务 · 建议学时 10</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务1.1 业务需求与运营目标分析</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">借助AI挖掘阶段运营需求</li>
+                  <li class="activity-tag">拆解运营目标</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务1.2 用户、平台与竞品分析</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">采集用户与竞品数据</li>
+                  <li class="activity-tag">完成竞品运营对比分析</li>
+                  <li class="activity-tag">对比分析各新媒体平台</li>
+                  <li class="activity-tag">绘制目标用户画像</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务1.3 账号定位与内容规划</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">利用AI生成账号定位方案</li>
+                  <li class="activity-tag">搭建分类选题库</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务1.4 运营排期与跨渠道协同</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">使用AI编制多平台内容排期表</li>
+                  <li class="activity-tag">借助AI撰写内容需求</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务1.5 数据复盘与策略优化</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI汇总多平台运营数据</li>
+                  <li class="activity-tag">生成阶段复盘报告</li>
+                  <li class="activity-tag">完善运营优化策略</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目2 -->
+        <div class="project-card">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目2 · 图文内容运营</h3>
+              <div class="project-meta">4个任务 · 建议学时 6</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务2.1 栏目体系规划与专题选题策划</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">AI拟定月度专题方向</li>
+                  <li class="activity-tag">组织选题评审确定专题</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务2.2 素材采集与资料整理</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">采集品牌产品与行业素材</li>
+                  <li class="activity-tag">分类标注建立内容素材库</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务2.3 图文内容撰写与编辑</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">AI生成与润色文稿内容</li>
+                  <li class="activity-tag">AI绘制封面图与配图</li>
+                  <li class="activity-tag">完成排版校对与多平台发布</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务2.4 读者互动管理与内容效果优化</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">AI辅助回复读者留言</li>
+                  <li class="activity-tag">统计分析各栏目专题数据</li>
+                  <li class="activity-tag">优化后期专题方向</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目3 -->
+        <div class="project-card">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目3 · 平台笔记运营</h3>
+              <div class="project-meta">4个任务 · 建议学时 6</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务3.1 搜索关键词研究与场景选题规划</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">AI挖掘用户搜索热词</li>
+                  <li class="activity-tag">编制场景化选题排期计划</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务3.2 平台笔记创作与封面视觉设计</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">借助AI生成文稿内容</li>
+                  <li class="activity-tag">AI设计笔记封面图</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务3.3 账号日常运营与发布节奏管理</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">选择各平台笔记发布时段</li>
+                  <li class="activity-tag">优化主页设置与合集分类</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务3.4 流量来源分析与选题策略迭代</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">分析流量来源与构成</li>
+                  <li class="activity-tag">优化内容选题策略</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目4 -->
+        <div class="project-card">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目4 · 短视频内容运营</h3>
+              <div class="project-meta">5个任务 · 建议学时 10</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务4.1 内容领域分析与优秀案例研究</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">分析细分领域内容趋势与优秀案例</li>
+                  <li class="activity-tag">建立短视频选题库</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务4.2 视频脚本创作与拍摄器材整理</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI生成视频脚本初稿</li>
+                  <li class="activity-tag">编制拍摄器材与道具清单</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务4.3 视频拍摄执行与素材管理</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">完成拍摄与素材收集</li>
+                  <li class="activity-tag">AI生成补充素材</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务4.4 视频后期制作与发布运营</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI完成视频剪辑</li>
+                  <li class="activity-tag">借助AI优化标题与封面设计，完成视频发布与评论引导</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务4.5 观看数据分析与内容迭代优化</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI分析用户观看数据</li>
+                  <li class="activity-tag">分析视频痛点并明确后期视频迭代优化方向</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目5 -->
+        <div class="project-card">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目5 · 直播内容运营</h3>
+              <div class="project-meta">5个任务 · 建议学时 8</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务5.1 直播目标制定与主题策划</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI确定直播主题形式</li>
+                  <li class="activity-tag">借助AI编制直播策划方案</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务5.2 商品结构设计与直播流程编排</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">规划直播商品组合结构</li>
+                  <li class="activity-tag">运用AI推演直播流程节奏</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务5.3 直播话术编写与流程脚本制作</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">借助AI批量生成直播话术</li>
+                  <li class="activity-tag">编写流程脚本与应对预案</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务5.4 直播协同与实时数据监测</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">组织开播检查与流程彩排</li>
+                  <li class="activity-tag">借助AI监测直播实时数据</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务5.5 直播复盘总结与运营优化</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">AI分析场次流量与转化数据</li>
+                  <li class="activity-tag">运用AI编制场次复盘报告</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目6 -->
+        <div class="project-card">
+          <div class="project-header" onclick="toggleProject(this)">
+            <div>
+              <h3>项目6 · 新媒体营销活动运营</h3>
+              <div class="project-meta">5个任务 · 建议学时 8</div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="project-body">
+            <div class="task-list">
+              <div class="task-item">
+                <div class="task-name">任务6.1 活动立项策划与方案设计</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">运用AI测算活动目标与预算</li>
+                  <li class="activity-tag">借助AI生成活动形式方案</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务6.2 活动规则设计与风险防控</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">编制活动规则与奖励方案</li>
+                  <li class="activity-tag">完善风险防控机制</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务6.3 营销计划制定与资源整合</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">制定活动三阶段传播计划</li>
+                  <li class="activity-tag">借助AI生成传播文案与海报</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务6.4 活动上线执行与过程监控</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">组织上线前全流程测试</li>
+                  <li class="activity-tag">运用AI预警活动数据异常</li>
+                </ul>
+              </div>
+              <div class="task-item">
+                <div class="task-name">任务6.5 活动数据分析与效果复盘</div>
+                <ul class="activity-list">
+                  <li class="activity-tag">活动效果数据分析</li>
+                  <li class="activity-tag">运用AI编制活动复盘报告</li>
+                  <li class="activity-tag">迭代优化活动标准化操作流程</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 岗位能力图谱 -->
+  <section id="job">
+    <div class="container">
+      <h2 class="section-title">岗位能力图谱</h2>
+      <p class="section-desc">将岗位、工作领域、典型任务、知识技能要求、活动名称与课程任务关联起来。支持岗位筛选与关键词检索，点击典型工作任务可查看完整关联信息。</p>
+      
+      <div class="filter-bar">
+        <input type="text" id="jobSearch" placeholder="关键词检索（任务/活动/技能）..." oninput="filterJobs()" />
+        <select id="jobFilter" onchange="filterJobs()">
+          <option value="">全部岗位</option>
+          <option value="新媒体运营专员">新媒体运营专员</option>
+          <option value="内容运营专员">内容运营专员</option>
+          <option value="社交媒体运营专员">社交媒体运营专员</option>
+          <option value="短视频运营专员">短视频运营专员</option>
+          <option value="直播内容运营专员">直播内容运营专员</option>
+          <option value="活动运营专员">活动运营专员</option>
+          <option value="数据运营专员">数据运营专员</option>
+        </select>
+      </div>
+
+      <div class="job-table-wrap">
+        <table class="job-table" id="jobTable">
+          <thead>
+            <tr>
+              <th>岗位名称</th>
+              <th>典型工作任务</th>
+              <th>一级节点（任务）</th>
+              <th>二级节点（活动）</th>
+              <th>对应项目</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 数据由JS填充或静态示例 -->
+            <tr data-job="新媒体运营专员">
+              <td><span class="job-tag">新媒体运营专员</span></td>
+              <td>运营需求梳理与目标指标制定</td>
+              <td>任务1.1 业务需求与运营目标分析</td>
+              <td>借助AI挖掘阶段运营需求<br>拆解运营目标</td>
+              <td>新媒体运营规划与管理</td>
+            </tr>
+            <tr data-job="新媒体运营专员">
+              <td><span class="job-tag">新媒体运营专员</span></td>
+              <td>用户画像绘制与竞争调研</td>
+              <td>任务1.2 用户、平台与竞品分析</td>
+              <td>采集用户与竞品数据<br>完成竞品运营对比分析<br>对比分析各新媒体平台<br>绘制目标用户画像</td>
+              <td>新媒体运营规划与管理</td>
+            </tr>
+            <tr data-job="新媒体运营专员">
+              <td><span class="job-tag">新媒体运营专员</span></td>
+              <td>账号定位方案与栏目体系设计</td>
+              <td>任务1.3 账号定位与内容规划</td>
+              <td>利用AI生成账号定位方案<br>搭建分类选题库</td>
+              <td>新媒体运营规划与管理</td>
+            </tr>
+            <tr data-job="内容运营专员 数据运营专员">
+              <td><span class="job-tag">内容运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>月度专题选题与内容计划制定</td>
+              <td>任务2.1 栏目体系规划与专题选题策划</td>
+              <td>AI拟定月度专题方向<br>组织选题评审确定专题</td>
+              <td>图文内容运营</td>
+            </tr>
+            <tr data-job="内容运营专员 数据运营专员">
+              <td><span class="job-tag">内容运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>图文稿件撰写与编辑校准</td>
+              <td>任务2.3 图文内容撰写与编辑</td>
+              <td>AI生成与润色文稿内容<br>AI绘制封面图与配图<br>完成排版校对与多平台发布</td>
+              <td>图文内容运营</td>
+            </tr>
+            <tr data-job="社交媒体运营专员 数据运营专员">
+              <td><span class="job-tag">社交媒体运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>关键词库建设与选题排期制定</td>
+              <td>任务3.1 搜索关键词研究与场景选题规划</td>
+              <td>AI挖掘用户搜索热词<br>编制场景化选题排期计划</td>
+              <td>平台笔记运营</td>
+            </tr>
+            <tr data-job="短视频运营专员 数据运营专员">
+              <td><span class="job-tag">短视频运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>视频脚本与分镜头方案制作</td>
+              <td>任务4.2 视频脚本创作与拍摄器材整理</td>
+              <td>运用AI生成视频脚本初稿<br>编制拍摄器材与道具清单</td>
+              <td>短视频内容运营</td>
+            </tr>
+            <tr data-job="直播内容运营专员 数据运营专员">
+              <td><span class="job-tag">直播内容运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>话术库建设与直播脚本制作</td>
+              <td>任务5.3 直播话术编写与流程脚本制作</td>
+              <td>借助AI批量生成直播话术<br>编写流程脚本与应对预案</td>
+              <td>直播内容运营</td>
+            </tr>
+            <tr data-job="活动运营专员 数据运营专员">
+              <td><span class="job-tag">活动运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>活动立项申报与方案编制</td>
+              <td>任务6.1 活动立项策划与方案设计</td>
+              <td>运用AI测算活动目标与预算<br>借助AI生成活动形式方案</td>
+              <td>新媒体营销活动运营</td>
+            </tr>
+            <tr data-job="活动运营专员 数据运营专员">
+              <td><span class="job-tag">活动运营专员</span> <span class="job-tag">数据运营专员</span></td>
+              <td>活动效果核算与经验沉淀</td>
+              <td>任务6.5 活动数据分析与效果复盘</td>
+              <td>活动效果数据分析<br>运用AI编制活动复盘报告<br>迭代优化活动标准化操作流程</td>
+              <td>新媒体营销活动运营</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;font-size:0.85rem;color:var(--text-muted);">* 以上为部分核心关联展示，完整图谱支持按岗位、工作领域、知识技能要求进一步展开。</p>
+    </div>
+  </section>
+
+  <!-- 思政图谱 -->
+  <section id="ideology">
+    <div class="container">
+      <h2 class="section-title">思政图谱</h2>
+      <p class="section-desc">将课程涉及的思政素养按类别梳理，融入各项目与任务中，实现价值塑造与能力培养的有机统一。</p>
+      
+      <div class="ideology-grid">
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(239,68,68,0.15);">🇨🇳</div>
+          <h4>家国情怀与社会责任</h4>
+          <p>在内容选题、账号定位与活动策划中融入主流价值，传递正能量，服务国家文化数字化战略。</p>
+          <div class="ideo-link">关联：项目1、项目6 · 内容导向与合规</div>
+        </div>
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(59,130,246,0.15);">🔬</div>
+          <h4>科学精神与数据意识</h4>
+          <p>强调用数据说话、用AI辅助决策，培养严谨复盘与持续优化的科学方法论。</p>
+          <div class="ideo-link">关联：任务1.5、4.5、5.5、6.5 · 数据复盘</div>
+        </div>
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(16,185,129,0.15);">⚖️</div>
+          <h4>职业伦理与合规意识</h4>
+          <p>直播话术、活动规则、内容审核中强化合规底线与用户权益保护，杜绝虚假宣传。</p>
+          <div class="ideo-link">关联：任务5.3、6.2 · 话术与规则设计</div>
+        </div>
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(139,92,246,0.15);">🤝</div>
+          <h4>团队协作与沟通能力</h4>
+          <p>跨岗位协同（内容、设计、直播、数据）中培养责任担当与高效协作精神。</p>
+          <div class="ideo-link">关联：任务1.4、5.4 · 跨渠道协同</div>
+        </div>
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(245,158,11,0.15);">💡</div>
+          <h4>创新思维与工匠精神</h4>
+          <p>鼓励用AI探索新表达形式，同时坚持内容打磨与用户体验的极致追求。</p>
+          <div class="ideo-link">关联：项目2-4 · 内容生产与迭代</div>
+        </div>
+        <div class="ideo-card">
+          <div class="ideo-icon" style="background:rgba(6,182,212,0.15);">🌱</div>
+          <h4>终身学习与数字素养</h4>
+          <p>面对平台算法与AI工具快速迭代，培养持续学习与适应新技术的能力。</p>
+          <div class="ideo-link">关联：全课程 · AI工具应用贯穿</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 教学计划 -->
+  <section id="plan">
+    <div class="container">
+      <h2 class="section-title">教学计划</h2>
+      <p class="section-desc">各项目建议学时安排，总学时48学时，可根据实际教学节奏灵活调整。</p>
+      
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th>项目</th>
+            <th>建议学时</th>
+            <th>主要任务数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>新媒体运营规划与管理</td>
+            <td><span class="hours-badge">10 学时</span></td>
+            <td>5</td>
+          </tr>
+          <tr>
+            <td>图文内容运营</td>
+            <td><span class="hours-badge">6 学时</span></td>
+            <td>4</td>
+          </tr>
+          <tr>
+            <td>平台笔记运营</td>
+            <td><span class="hours-badge">6 学时</span></td>
+            <td>4</td>
+          </tr>
+          <tr>
+            <td>短视频内容运营</td>
+            <td><span class="hours-badge">10 学时</span></td>
+            <td>5</td>
+          </tr>
+          <tr>
+            <td>直播内容运营</td>
+            <td><span class="hours-badge">8 学时</span></td>
+            <td>5</td>
+          </tr>
+          <tr>
+            <td>新媒体营销活动运营</td>
+            <td><span class="hours-badge">8 学时</span></td>
+            <td>5</td>
+          </tr>
+          <tr class="total-row">
+            <td>合计</td>
+            <td><span class="hours-badge">48 学时</span></td>
+            <td>28</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 学习路径 -->
+  <section id="path">
+    <div class="container">
+      <h2 class="section-title">学习路径</h2>
+      <p class="section-desc">分为四个阶段：初探阶段 → 核心技能进阶阶段 → 从模型到产品的能力提升阶段 → 快速上手的AI应用工具。每个阶段可跳转对应任务。</p>
+      
+      <div class="path-stages">
+        <!-- 阶段1 -->
+        <div class="stage">
+          <div class="stage-header">
+            <div class="stage-num">1</div>
+            <div class="stage-title">初探阶段 · 建立运营全局观</div>
+          </div>
+          <div class="stage-body">
+            <div class="path-card">
+              <h5>任务1.1–1.3 需求、用户与定位</h5>
+              <p>从业务目标拆解到用户画像与账号定位，用AI辅助完成第一份运营方案。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>快速上手AI工具入门</h5>
+              <p>认识常用AI写作、图像、数据分析工具，完成第一次人机协作体验。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 阶段2 -->
+        <div class="stage">
+          <div class="stage-header">
+            <div class="stage-num">2</div>
+            <div class="stage-title">核心技能进阶 · 多形态内容生产</div>
+          </div>
+          <div class="stage-body">
+            <div class="path-card">
+              <h5>项目2 图文内容运营</h5>
+              <p>专题策划、素材库建设、AI润色与多平台分发，掌握图文全流程。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>项目3 平台笔记运营</h5>
+              <p>关键词挖掘、场景化选题、封面设计与流量结构分析。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>项目4 短视频内容运营</h5>
+              <p>脚本创作、拍摄管理、AI剪辑与观看数据迭代。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 阶段3 -->
+        <div class="stage">
+          <div class="stage-header">
+            <div class="stage-num">3</div>
+            <div class="stage-title">能力提升 · 直播与活动实战</div>
+          </div>
+          <div class="stage-body">
+            <div class="path-card">
+              <h5>项目5 直播内容运营</h5>
+              <p>从策划、商品结构、话术库到实时监测与复盘，完整直播闭环。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>项目6 营销活动运营</h5>
+              <p>立项测算、规则设计、传播计划、过程监控与ROI复盘。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>数据驱动决策能力</h5>
+              <p>多平台数据汇总、异常诊断与策略优化，形成可复用的复盘SOP。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 阶段4 -->
+        <div class="stage">
+          <div class="stage-header">
+            <div class="stage-num">4</div>
+            <div class="stage-title">快速上手 · 企业级AI应用工具</div>
+          </div>
+          <div class="stage-body">
+            <div class="path-card">
+              <h5>AI工具链整合实战</h5>
+              <p>将写作、图像、剪辑、数据分析工具串联，形成个人高效工作流。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+            <div class="path-card">
+              <h5>从任务工单到交付成果</h5>
+              <p>完整输出一份可落地的账号运营方案或活动复盘报告，具备上岗能力。</p>
+              <a href="#map" class="path-link">查看任务 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>《AI+新媒体运营》示范课程首页 · 岗位能力导向 · AI赋能全流程</p>
+      <p style="margin-top:8px;font-size:0.8rem;">课程建设逻辑：行业资料 → 岗位标准 → 典型任务 → SOP → 教学资源 → 实训工单 → 评价标准</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleProject(header) {
+      const card = header.parentElement;
+      card.classList.toggle('open');
+    }
+
+    function filterJobs() {
+      const keyword = document.getElementById('jobSearch').value.toLowerCase();
+      const job = document.getElementById('jobFilter').value;
+      const rows = document.querySelectorAll('#jobTable tbody tr');
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const jobAttr = row.getAttribute('data-job') || '';
+        const matchKeyword = !keyword || text.includes(keyword);
+        const matchJob = !job || jobAttr.includes(job);
+        row.style.display = (matchKeyword && matchJob) ? '' : 'none';
+      });
+    }
+
+    // 导航高亮
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('nav a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+</body>
 </html>
